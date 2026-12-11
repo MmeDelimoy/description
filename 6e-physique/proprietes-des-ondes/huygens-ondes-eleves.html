@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ondes 2D et principe de Huygens</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#16202e;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:800px;margin:0 auto;padding:10px 12px 28px}
+h1{font-size:1.25rem;margin:6px 0 10px}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 8px}.types{display:flex;gap:8px;margin:0 0 8px}
+@media(max-width:620px){.tabs{grid-template-columns:repeat(2,1fr)}}
+.tabs button,.types button{flex:1;padding:10px 8px;border:2px solid #1f5fb4;background:#fff;color:#1f5fb4;border-radius:10px;font-size:0.95rem;font-weight:600;font-family:inherit;cursor:pointer}
+.tabs button.on,.types button.on{background:#1f5fb4;color:#fff}
+.types button{border-color:#5b6b82;color:#33425a;font-weight:500;padding:8px}
+.types button.on{background:#33425a;color:#fff}
+canvas{display:block;width:100%;background:#fff;border:1px solid #c9d3e3;border-radius:10px;touch-action:manipulation}
+.panel{background:#fff;border:1px solid #d5dde9;border-radius:10px;padding:10px 12px;margin-top:10px}
+.row{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:nowrap}
+.row label{flex:0 0 128px;font-weight:600;font-size:0.92rem;line-height:1.2}
+.row input[type=range]{flex:1;min-width:60px;height:30px}
+.val{flex:0 0 64px;text-align:right;font-size:0.9rem;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btns button{padding:10px 14px;border:0;border-radius:10px;background:#1f5fb4;color:#fff;font-size:0.95rem;font-weight:600;font-family:inherit;cursor:pointer}
+.btns button.sec{background:#e4ebf6;color:#1f3b66}
+.read{font-variant-numeric:tabular-nums;color:#243a5a}
+.expl{border-left:5px solid #1f5fb4;background:#eaf1fb;padding:10px 12px;border-radius:6px}
+.expl p{margin:4px 0}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:600}
+.chk input{width:22px;height:22px}
+#nojs{background:#fff3cd;border:2px solid #b58100;color:#4a3500;padding:12px 14px;margin:10px;border-radius:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="nojs"><b>⚠ Cette page ne fonctionne pas dans ce lecteur.</b><br>Il bloque le JavaScript (aperçu de Smartschool, Teams, Drive, mail, appli de messagerie…). Ouvre-la directement dans <b>Safari, Chrome, Edge ou Firefox</b>.<br><small id="jserr"></small></div>
+<div class="wrap">
+<h1>Ondes en 2D : propagation, Huygens, réflexion, réfraction, diffraction</h1>
+
+<div class="tabs">
+<button id="tabA" class="on" type="button">1. Une onde qui se propage</button>
+<button id="tabB" type="button">2. Principe de Huygens</button>
+<button id="tabC" type="button">3. Réflexion</button>
+<button id="tabD" type="button">4. Réfraction</button>
+<button id="tabE" type="button">5. Diffraction</button>
+</div>
+<div class="types" id="typesRow">
+<button id="typP" class="on" type="button">Onde rectiligne (plane)</button>
+<button id="typC" type="button">Onde circulaire</button>
+</div>
+
+<canvas id="cv"></canvas>
+
+<div class="panel">
+<div id="ctlA">
+<div class="row"><label for="sv">Vitesse v (m/s)</label><input id="sv" type="range" min="0.3" max="2" step="0.1" value="1"><span class="val" id="vv"></span></div>
+<div class="row"><label for="sf">Fréquence f (Hz)</label><input id="sf" type="range" min="0.3" max="2" step="0.1" value="0.5"><span class="val" id="fv"></span></div>
+<label class="chk"><input id="cRay" type="checkbox" checked>Montrer les rayons (sens de propagation)</label>
+<p class="read" id="readA"></p>
+</div>
+<div id="ctlB" class="hide">
+<div class="row"><label for="sv2">Vitesse v (m/s)</label><input id="sv2" type="range" min="0.3" max="2" step="0.1" value="1"><span class="val" id="vv2"></span></div>
+<div class="row"><label for="sdt">Durée Δt (s)</label><input id="sdt" type="range" min="0.5" max="2" step="0.1" value="1"><span class="val" id="dtv"></span></div>
+<div class="row"><label for="sn">Sources secondaires</label><input id="sn" type="range" min="4" max="40" step="1" value="12"><span class="val" id="nv"></span></div>
+<label class="chk"><input id="cWav" type="checkbox" checked>Montrer les ondelettes</label>
+<p class="read" id="readB"></p>
+</div>
+<div id="ctlC" class="hide">
+<div class="row"><label for="sv3">Vitesse v (m/s)</label><input id="sv3" type="range" min="0.3" max="2" step="0.1" value="1"><span class="val" id="vv3"></span></div>
+<div class="row"><label for="sf3">Fréquence f (Hz)</label><input id="sf3" type="range" min="0.3" max="2" step="0.1" value="0.5"><span class="val" id="fv3"></span></div>
+<div class="row"><label for="sth">Angle d'incidence i</label><input id="sth" type="range" min="0" max="70" step="1" value="35"><span class="val" id="thv"></span></div>
+<label class="chk"><input id="cRayC" type="checkbox" checked>Montrer rayons, normale et angles</label>
+<label class="chk"><input id="cHuyC" type="checkbox">Montrer la construction de Huygens</label>
+<p class="read" id="readC"></p>
+</div>
+<div id="ctlD" class="hide">
+<div class="row"><label for="sv1d">Vitesse v₁ (milieu 1)</label><input id="sv1d" type="range" min="0.3" max="2" step="0.1" value="1"><span class="val" id="v1v"></span></div>
+<div class="row"><label for="sv2d">Vitesse v₂ (milieu 2)</label><input id="sv2d" type="range" min="0.3" max="2" step="0.1" value="0.6"><span class="val" id="v2v"></span></div>
+<div class="row"><label for="sfd">Fréquence f (Hz)</label><input id="sfd" type="range" min="0.3" max="2" step="0.1" value="0.5"><span class="val" id="fvd"></span></div>
+<div class="row"><label for="sth1">Angle d'incidence θ₁</label><input id="sth1" type="range" min="0" max="70" step="1" value="40"><span class="val" id="th1v"></span></div>
+<label class="chk"><input id="cRayD" type="checkbox" checked>Montrer rayons, normale et angles</label>
+<label class="chk"><input id="cHuyD" type="checkbox">Montrer la construction de Huygens</label>
+<p class="read" id="readD"></p>
+</div>
+<div id="ctlE" class="hide">
+<div class="types" style="margin:0 0 6px"><button id="mFent" class="on" type="button">Fente</button><button id="mObst" type="button">Obstacle</button></div>
+<div class="row"><label for="sv5">Vitesse v (m/s)</label><input id="sv5" type="range" min="0.5" max="1.5" step="0.1" value="1"><span class="val" id="vv5"></span></div>
+<div class="row"><label for="sf5">Fréquence f (Hz)</label><input id="sf5" type="range" min="0.5" max="2" step="0.1" value="1"><span class="val" id="fv5"></span></div>
+<div class="row"><label for="sa" id="laba">Largeur a de la fente</label><input id="sa" type="range" min="0.1" max="4" step="0.1" value="2"><span class="val" id="av"></span></div>
+<div class="btns" style="margin:6px 0"><button class="sec" id="pBig" type="button">a ≫ λ</button><button class="sec" id="pEq" type="button">a ≈ λ</button><button class="sec" id="pSm" type="button">a &lt; λ</button></div>
+<label class="chk"><input id="cGeo" type="checkbox" checked>Montrer les limites géométriques (sans diffraction)</label>
+<label class="chk" id="lSrc"><input id="cSrcE" type="checkbox">Montrer les sources secondaires de la fente</label>
+<p class="read" id="readE"></p>
+</div>
+<div class="row"><label for="sspd">Vitesse de l'animation</label><input id="sspd" type="range" min="0.2" max="1.5" step="0.1" value="0.7"><span class="val" id="spdv"></span></div>
+<div class="btns">
+<button id="bPlay" type="button">Pause</button>
+<button id="bReset" class="sec" type="button">Recommencer</button>
+<button id="bStep" class="sec hide" type="button">Étape suivante</button>
+</div>
+</div>
+
+<div class="panel expl" id="expl"></div>
+</div>
+
+<script>
+window.onerror=function(m,s,l){var e=document.getElementById('jserr');if(e){e.textContent='Détail technique : '+m+' (ligne '+l+')';}var n=document.getElementById('nojs');if(n)n.style.display='block';};
+(function(){
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+var W=700,H=430,dpr=1,SC=1,SCENE_W=8;
+var S={mode:'A',type:'plane',playing:true,v:1,f:0.5,dt:1,N:12,rays:true,wav:true,
+       t:0,tau:0,hold:0,pos:0,hist:[],speed:0.7,th:35,v1:1,v2:0.6,th1:40,raysC:true,huyC:false,raysD:true,huyD:false,q:0,qhold:0,clampD:false,a:2,obst:false,geo:true,srcE:false,dirtyE:true,firstE:true};
+var E={nx:0,ny:0,cs:4,xb:0,ur:null,ui:null,off:null,octx:null,img:null};
+var BX=2.0;
+
+function $(id){return document.getElementById(id);}
+function fm(x,d){return x.toFixed(d).replace('.',',');}
+
+function resize(){
+  S.dirtyE=true;
+  var w=cv.parentNode.clientWidth;
+  if(w<200)w=200;
+  var h=(w<520)?Math.round(w*0.95):Math.round(w*0.62);
+  dpr=window.devicePixelRatio||1;
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  cv.style.height=h+'px';
+  W=w;H=h;SC=W/SCENE_W;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function initB(){
+  S.tau=0;S.hold=0;S.hist=[];
+  S.pos=(S.type==='plane')?0.7:0.8;
+}
+function resetAll(){S.t=0;initB();}
+
+/* ---------- utilitaires dessin ---------- */
+function arrow(x1,y1,x2,y2,col,lw,head){
+  ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+  var a=Math.atan2(y2-y1,x2-x1);head=head||9;
+  ctx.beginPath();ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-head*Math.cos(a-0.4),y2-head*Math.sin(a-0.4));
+  ctx.lineTo(x2-head*Math.cos(a+0.4),y2-head*Math.sin(a+0.4));
+  ctx.closePath();ctx.fill();
+}
+function dbl(x1,y1,x2,y2,col){arrow(x1,y1,x2,y2,col,1.6,7);arrow(x2,y2,x1,y1,col,1.6,7);}
+function label(txt,x,y,col,align,bold){
+  ctx.font=(bold?'700 ':'600 ')+'14px -apple-system,Segoe UI,Arial,sans-serif';
+  ctx.textAlign=align||'left';ctx.textBaseline='middle';
+  var m=ctx.measureText(txt).width;
+  var lx=align==='center'?x-m/2:(align==='right'?x-m:x);
+  ctx.fillStyle='rgba(255,255,255,0.85)';ctx.fillRect(lx-3,y-9,m+6,18);
+  ctx.fillStyle=col;ctx.fillText(txt,x,y);
+}
+function clipRect(){ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();}
+
+/* ---------- Mode A : onde qui se propage ---------- */
+function shade(ph){ // ph in [-1,1] -> couleur
+  var c=(ph+1)/2;
+  var r=Math.round(232+(24-232)*c),g=Math.round(242+(92-242)*c),b=Math.round(253+(178-253)*c);
+  return 'rgb('+r+','+g+','+b+')';
+}
+function drawA(){
+  var v=S.v,lam=S.v/S.f,t=S.t,i,k;
+  ctx.clearRect(0,0,W,H);
+  if(S.type==='plane'){
+    for(i=0;i<W;i+=2){
+      var x=i/SC;
+      ctx.fillStyle=shade(Math.cos(2*Math.PI*(x-v*t)/lam));
+      ctx.fillRect(i,0,3,H);
+    }
+    var r0=((v*t)%lam+lam)%lam;
+    ctx.strokeStyle='rgba(8,38,92,0.9)';ctx.lineWidth=1.6;
+    for(var xc=r0;xc<SCENE_W;xc+=lam){
+      if(xc<0.15)continue;
+      ctx.beginPath();ctx.moveTo(xc*SC,0);ctx.lineTo(xc*SC,H);ctx.stroke();
+    }
+    // vibreur
+    ctx.fillStyle='#8a3b12';ctx.fillRect(0,0,9,H);
+    label('vibreur',14,14,'#8a3b12','left',true);
+    if(S.rays){
+      for(i=1;i<=4;i++){var y=H*i/5;arrow(0.35*SC,y,W-14,y,'#c0392b',2.2,11);}
+      label('rayons',W-18,H*0.5-14,'#c0392b','right',true);
+    }
+    // marqueur lambda
+    if(lam<7){
+      var x1=r0;while(x1<1.0)x1+=lam;
+      if(x1+lam<SCENE_W-0.1){
+        var yy=H-24;
+        dbl(x1*SC,yy,(x1+lam)*SC,yy,'#0a2a5e');
+        label('λ',(x1+lam/2)*SC,yy-13,'#0a2a5e','center',true);
+      }
+    }
+    label('front d\'onde',(r0+lam*Math.max(1,Math.ceil((1.6-r0)/lam)))*SC,H*0.1,'#08265c','center',true);
+  }else{
+    var cx=W/2,cy=H/2,Rm=Math.sqrt(cx*cx+cy*cy);
+    var g=ctx.createRadialGradient(cx,cy,0,cx,cy,Rm);
+    var st=Math.max(2,Math.floor(Rm/3));
+    for(i=0;i<=st;i++){
+      var rr=Rm*i/st;
+      g.addColorStop(i/st,shade(Math.cos(2*Math.PI*(rr/SC-v*t)/lam)));
+    }
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    var q0=((v*t)%lam+lam)%lam;
+    ctx.strokeStyle='rgba(8,38,92,0.9)';ctx.lineWidth=1.6;
+    for(var rc=q0;rc*SC<Rm;rc+=lam){
+      if(rc<0.15)continue;
+      ctx.beginPath();ctx.arc(cx,cy,rc*SC,0,6.2832);ctx.stroke();
+    }
+    ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(cx,cy,6,0,6.2832);ctx.fill();
+    label('source',cx+10,cy-14,'#8a3b12','left',true);
+    if(S.rays){
+      var nr=12;
+      for(i=0;i<nr;i++){var a=2*Math.PI*i/nr;
+        var r1=0.5*SC,r2=Math.min(cx,cy)*0.97;
+        if(i%3===0)r2=(i%6===0?cx:cy)*0.97; // axes plus longs
+        arrow(cx+r1*Math.cos(a),cy+r1*Math.sin(a),cx+r2*Math.cos(a),cy+r2*Math.sin(a),'#c0392b',2,10);
+      }
+    }
+    if(lam<3.6){
+      var q1=q0;if(q1<0.12)q1+=lam;
+      if((q1+lam)*SC<cx-4){
+        var y2=cy+22;
+        dbl((cx+q1*SC),y2,(cx+(q1+lam)*SC),y2,'#0a2a5e');
+        label('λ',cx+(q1+lam/2)*SC,y2+14,'#0a2a5e','center',true);
+      }
+    }
+  }
+}
+
+/* ---------- Mode B : Huygens ---------- */
+function drawB(){
+  var v=S.v,s=SC,i,y,r=v*S.tau,N=S.N;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#eef5fd';ctx.fillRect(0,0,W,H);
+  clipRect();
+  var pxPos=S.pos*s,rpx=r*s;
+  if(S.type==='plane'){
+    // anciens fronts
+    ctx.strokeStyle='#9db4d6';ctx.lineWidth=2;
+    for(i=0;i<S.hist.length;i++){var xh=S.hist[i]*s;ctx.beginPath();ctx.moveTo(xh,0);ctx.lineTo(xh,H);ctx.stroke();}
+    // ondelettes
+    if(S.wav&&rpx>0.5){
+      ctx.strokeStyle='rgba(0,120,190,0.85)';ctx.lineWidth=1.4;ctx.fillStyle='rgba(0,140,210,0.07)';
+      for(i=0;i<N;i++){y=H*(i+0.5)/N;ctx.beginPath();ctx.arc(pxPos,y,rpx,0,6.2832);ctx.fill();ctx.stroke();}
+    }
+    // front actuel
+    ctx.strokeStyle='#0b3d91';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pxPos,0);ctx.lineTo(pxPos,H);ctx.stroke();
+    // sources
+    ctx.fillStyle='#e67e22';
+    for(i=0;i<N;i++){y=H*(i+0.5)/N;ctx.beginPath();ctx.arc(pxPos,y,4.5,0,6.2832);ctx.fill();}
+    // enveloppe
+    if(rpx>1){
+      ctx.strokeStyle='#c0392b';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(pxPos+rpx,0);ctx.lineTo(pxPos+rpx,H);ctx.stroke();
+      // rayon r
+      var ym=H*(Math.floor(N/2)+0.5)/N;
+      arrow(pxPos+2,ym,pxPos+rpx-1,ym,'#c0392b',2,8);
+      if(rpx>34)label('r',pxPos+rpx/2,ym-13,'#c0392b','center',true);
+      label('front à t + Δt',pxPos+rpx+6,H*0.06,'#c0392b',(pxPos+rpx>W-120)?'right':'left',true);
+    }
+    if(pxPos>90)label('front à t',pxPos-6,H*0.94,'#0b3d91','right',true);else label('front à t',pxPos+8,H*0.94,'#0b3d91','left',true);
+  }else{
+    var cx=W/2,cy=H/2,R=pxPos;
+    ctx.strokeStyle='#9db4d6';ctx.lineWidth=2;
+    for(i=0;i<S.hist.length;i++){ctx.beginPath();ctx.arc(cx,cy,S.hist[i]*s,0,6.2832);ctx.stroke();}
+    ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(cx,cy,5,0,6.2832);ctx.fill();
+    if(S.wav&&rpx>0.5){
+      ctx.strokeStyle='rgba(0,120,190,0.85)';ctx.lineWidth=1.4;ctx.fillStyle='rgba(0,140,210,0.07)';
+      for(i=0;i<N;i++){var a=2*Math.PI*i/N;ctx.beginPath();ctx.arc(cx+R*Math.cos(a),cy+R*Math.sin(a),rpx,0,6.2832);ctx.fill();ctx.stroke();}
+    }
+    ctx.strokeStyle='#0b3d91';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,R,0,6.2832);ctx.stroke();
+    ctx.fillStyle='#e67e22';
+    for(i=0;i<N;i++){var b=2*Math.PI*i/N;ctx.beginPath();ctx.arc(cx+R*Math.cos(b),cy+R*Math.sin(b),4.5,0,6.2832);ctx.fill();}
+    if(rpx>1){
+      ctx.strokeStyle='#c0392b';ctx.lineWidth=4;ctx.beginPath();ctx.arc(cx,cy,R+rpx,0,6.2832);ctx.stroke();
+      arrow(cx+R+2,cy,cx+R+rpx-1,cy,'#c0392b',2,8);
+      if(rpx>34)label('r',cx+R+rpx/2,cy-13,'#c0392b','center',true);
+      label('front à t + Δt',cx+(R+rpx)*0.707+4,cy-(R+rpx)*0.707-8,'#c0392b','left',true);
+    }
+    label('front à t',cx-R*0.707-6,cy+R*0.707+12,'#0b3d91','right',true);
+  }
+  ctx.restore();
+}
+
+
+/* ---------- Modes C et D : réflexion, réfraction ---------- */
+var BEAM=2.0; // largeur du faisceau (m)
+function rad(d){return d*Math.PI/180;}
+function beamFronts(Cx,Cy,ux,uy,lamPx,vtPx,wPx,stroke,fill,lw){
+  var L=Math.sqrt(W*W+H*H)*1.15,nx=uy,ny=-ux,off=((vtPx%lamPx)+lamPx)%lamPx,d,hw=wPx/2;
+  // faisceau (fond clair)
+  ctx.fillStyle=fill;ctx.beginPath();
+  ctx.moveTo(Cx-L*ux-hw*nx,Cy-L*uy-hw*ny);ctx.lineTo(Cx+L*ux-hw*nx,Cy+L*uy-hw*ny);
+  ctx.lineTo(Cx+L*ux+hw*nx,Cy+L*uy+hw*ny);ctx.lineTo(Cx-L*ux+hw*nx,Cy-L*uy+hw*ny);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=stroke;ctx.lineWidth=lw||2;
+  for(d=off-Math.ceil(L/lamPx)*lamPx;d<=L;d+=lamPx){
+    ctx.beginPath();
+    ctx.moveTo(Cx+d*ux-hw*nx,Cy+d*uy-hw*ny);ctx.lineTo(Cx+d*ux+hw*nx,Cy+d*uy+hw*ny);ctx.stroke();
+  }
+}
+function arcAngle(cx,cy,a1,a2,R,txt,col){
+  ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,R,a1,a2,false);ctx.stroke();
+  var m=(a1+a2)/2;label(txt,cx+(R+16)*Math.cos(m),cy+(R+16)*Math.sin(m),col,'center',true);
+}
+function dashV(x,y1,y2){ctx.save();ctx.setLineDash([6,5]);ctx.strokeStyle='#333';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y2);ctx.stroke();ctx.restore();}
+function wall(ys){
+  ctx.fillStyle='#7b8494';ctx.fillRect(0,ys,W,H-ys);
+  ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=2;
+  for(var x=-H;x<W;x+=14){ctx.beginPath();ctx.moveTo(x,H);ctx.lineTo(x+(H-ys),ys);ctx.stroke();}
+  ctx.strokeStyle='#2b3140';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,ys);ctx.lineTo(W,ys);ctx.stroke();
+}
+function qRange(vv,thr,over){ // plage de temps du cycle de construction
+  var wh=BEAM/2*Math.tan(thr);
+  return [-(wh+1.0)/vv,(wh+over)/vv];
+}
+function resetQ(){
+  var r;
+  if(S.mode==='C')r=qRange(S.v,rad(S.th),2.6);
+  else r=qRange(S.v1,rad(S.th1),2.6/Math.max(S.v2,0.3)*S.v1);
+  S.q=r[0];S.qhold=0;S.qr=r;
+}
+function drawC(){
+  var th=rad(S.th),ys=H*0.62,cx=W/2,v=S.v,lam=v/S.f,sn=Math.sin(th),cs=Math.cos(th);
+  var ux=sn,uy=cs,wpx=BEAM*SC,i;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#f4f9ff';ctx.fillRect(0,0,W,H);
+  if(!S.huyC){
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,ys);ctx.clip();
+    beamFronts(cx,ys,ux,uy,lam*SC,v*S.t*SC,wpx,'#0b3d91','rgba(40,110,200,0.10)',2);ctx.restore();
+    ctx.save();ctx.translate(0,ys);ctx.scale(1,-1);ctx.translate(0,-ys);ctx.beginPath();ctx.rect(0,ys,W,H-ys);ctx.clip();
+    beamFronts(cx,ys,ux,uy,lam*SC,v*S.t*SC,wpx,'#1c7c3c','rgba(30,150,80,0.10)',2);ctx.restore();
+  }else{
+    var N=Math.max(6,Math.round(S.N)),q=S.q,s_,tj,xj,r,jm=-1,txs=[],tys=[];
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,ys);ctx.clip();
+    var d=v*q*SC,hw=wpx/2;
+    ctx.strokeStyle='#0b3d91';ctx.lineWidth=4;ctx.beginPath();
+    ctx.moveTo(cx+d*ux-hw*uy,ys+d*uy+hw*ux);ctx.lineTo(cx+d*ux+hw*uy,ys+d*uy-hw*ux);ctx.stroke();ctx.restore();
+    for(i=0;i<N;i++){
+      s_=-BEAM/2+BEAM*(i+0.5)/N;tj=s_*Math.tan(th)/v;xj=cx+s_/cs*SC;
+      ctx.fillStyle=(q>tj)?'#e67e22':'#f3c9a0';ctx.beginPath();ctx.arc(xj,ys,4.5,0,6.2832);ctx.fill();
+      if(q>tj){
+        r=v*(q-tj)*SC;jm=i;
+        ctx.strokeStyle='rgba(0,120,190,0.85)';ctx.lineWidth=1.4;ctx.fillStyle='rgba(0,140,210,0.06)';
+        ctx.beginPath();ctx.arc(xj,ys,r,Math.PI,2*Math.PI,false);ctx.fill();ctx.stroke();
+        txs[i]=xj+r*sn;tys[i]=ys-r*cs;
+      }
+    }
+    if(jm>=0){ctx.strokeStyle='#1c7c3c';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(txs[0],tys[0]);ctx.lineTo(txs[jm],tys[jm]);ctx.stroke();
+      if(jm>0)label('front réfléchi',txs[jm]+8,tys[jm]-10,'#1c7c3c','left',true);}
+    if(d*uy<-30)label('front incident',cx+d*ux-hw*uy-6,ys+d*uy+hw*ux-8,'#0b3d91','right',true);
+  }
+  wall(ys);label('paroi (obstacle)',10,ys+16,'#1f2937','left',true);
+  if(S.raysC){
+    dashV(cx,ys-200,ys);label('normale',cx+8,ys-186,'#333','left',true);
+    var R1=Math.min(150,ys-30);
+    arrow(cx-ux*R1,ys-uy*R1,cx-ux*8,ys-uy*8,'#c0392b',2.6,12);
+    arrow(cx+8*ux,ys-8*uy,cx+ux*R1,ys-uy*R1,'#c0392b',2.6,12);
+    ctx.fillStyle='#c0392b';
+    arcAngle(cx,ys,-Math.PI/2-th,-Math.PI/2,52,'i','#7a1f15');
+    arcAngle(cx,ys,-Math.PI/2,-Math.PI/2+th,52,'r','#7a1f15');
+  }
+  ctx.fillStyle='#c0392b';
+}
+function drawD(){
+  var v1=S.v1,v2=S.v2,sinT=Math.sin(rad(S.th1)),th1,th2;
+  S.clampD=false;
+  if(v2>v1&&sinT*v2/v1>0.999){S.th1=Math.floor(Math.asin(v1/v2)*180/Math.PI-0.6);if(S.th1<0)S.th1=0;S.clampD=true;syncSliders();}
+  th1=rad(S.th1);th2=Math.asin(Math.min(1,Math.sin(th1)*v2/v1));
+  var ys=H*0.5,cx=W/2,f=S.f,l1=v1/f,l2=v2/f,wpx=BEAM*SC,i;
+  var u1x=Math.sin(th1),u1y=Math.cos(th1),u2x=Math.sin(th2),u2y=Math.cos(th2);
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#f4f9ff';ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#cfe3f6';ctx.fillRect(0,ys,W,H-ys);
+  if(!S.huyD){
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,ys);ctx.clip();
+    beamFronts(cx,ys,u1x,u1y,l1*SC,v1*S.t*SC,wpx,'#0b3d91','rgba(40,110,200,0.10)',2);ctx.restore();
+    ctx.save();ctx.beginPath();ctx.rect(0,ys,W,H-ys);ctx.clip();
+    beamFronts(cx,ys,u2x,u2y,l2*SC,v2*S.t*SC,wpx*Math.cos(th2)/Math.cos(th1),'#b03a2e','rgba(200,70,50,0.10)',2);ctx.restore();
+  }else{
+    var N=Math.max(6,Math.round(S.N)),q=S.q,s_,tj,xj,r,jm=-1,txs=[],tys=[],hw=wpx/2,d=v1*q*SC;
+    ctx.save();ctx.beginPath();ctx.rect(0,0,W,ys);ctx.clip();
+    ctx.strokeStyle='#0b3d91';ctx.lineWidth=4;ctx.beginPath();
+    ctx.moveTo(cx+d*u1x-hw*u1y,ys+d*u1y+hw*u1x);ctx.lineTo(cx+d*u1x+hw*u1y,ys+d*u1y-hw*u1x);ctx.stroke();ctx.restore();
+    for(i=0;i<N;i++){
+      s_=-BEAM/2+BEAM*(i+0.5)/N;tj=s_*Math.tan(th1)/v1;xj=cx+s_/Math.cos(th1)*SC;
+      ctx.fillStyle=(q>tj)?'#e67e22':'#f3c9a0';ctx.beginPath();ctx.arc(xj,ys,4.5,0,6.2832);ctx.fill();
+      if(q>tj){
+        r=v2*(q-tj)*SC;jm=i;
+        ctx.strokeStyle='rgba(176,58,46,0.85)';ctx.lineWidth=1.4;ctx.fillStyle='rgba(200,70,50,0.06)';
+        ctx.beginPath();ctx.arc(xj,ys,r,0,Math.PI,false);ctx.fill();ctx.stroke();
+        txs[i]=xj+r*u2x;tys[i]=ys+r*u2y;
+      }
+    }
+    if(jm>=0){ctx.strokeStyle='#b03a2e';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(txs[0],tys[0]);ctx.lineTo(txs[jm],tys[jm]);ctx.stroke();
+      if(jm>0)label('front réfracté',txs[jm]+8,tys[jm]+14,'#b03a2e','left',true);}
+    if(d*u1y<-30)label('front incident',cx+d*u1x-hw*u1y-6,ys+d*u1y+hw*u1x-8,'#0b3d91','right',true);
+  }
+  ctx.strokeStyle='#2b3140';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,ys);ctx.lineTo(W,ys);ctx.stroke();
+  label('milieu 1 : v₁ = '+fm(v1,1)+' m/s',10,16,'#0b3d91','left',true);
+  label('milieu 2 : v₂ = '+fm(v2,1)+' m/s',10,H-16,'#b03a2e','left',true);
+  if(S.raysD){
+    var R1=Math.min(140,ys-30),R2=Math.min(140,H-ys-30);
+    dashV(cx,ys-170,ys+170>H?H:ys+170);label('normale',cx+8,ys-156,'#333','left',true);
+    arrow(cx-u1x*R1,ys-u1y*R1,cx-u1x*8,ys-u1y*8,'#c0392b',2.6,12);
+    arrow(cx+8*u2x,ys+8*u2y,cx+u2x*R2,ys+u2y*R2,'#c0392b',2.6,12);
+    arcAngle(cx,ys,-Math.PI/2-th1,-Math.PI/2,50,'θ₁','#7a1f15');
+    arcAngle(cx,ys,Math.PI/2-th2,Math.PI/2,50,'θ₂','#7a1f15');
+  }
+}
+
+
+/* ---------- Mode E : diffraction ---------- */
+var PAL=[];(function(){for(var i=0;i<256;i++){var c=i/255;c=Math.min(1,Math.max(0,(c-0.5)*1.35+0.5));PAL.push([Math.round(232+(24-232)*c),Math.round(242+(92-242)*c),Math.round(253+(178-253)*c)]);}})();
+function nSrc(lam,a){return Math.min(64,Math.max(3,Math.ceil(a/(lam/1.5))));}
+function computeField(){
+  var cs=Math.max(2,Math.round(0.045*SC)),xb=BX*SC;
+  var nx=Math.max(1,Math.floor((W-xb)/cs)),ny=Math.max(1,Math.floor(H/cs));
+  if(!E.ur||E.nx!==nx||E.ny!==ny){E.ur=new Float32Array(nx*ny);E.ui=new Float32Array(nx*ny);
+    E.off=document.createElement('canvas');E.off.width=nx;E.off.height=ny;E.octx=E.off.getContext('2d');E.img=E.octx.createImageData(nx,ny);}
+  E.cs=cs;E.nx=nx;E.ny=ny;E.xb=xb;
+  var lam=S.v/S.f,k=2*Math.PI/lam,a=S.a,M=nSrc(lam,a);
+  var ysrc=[],j,ix,iy,w=a/M,mult=w/Math.sqrt(lam),cp=0.70710678;
+  for(j=0;j<M;j++)ysrc.push(-a/2+a*(j+0.5)/M);
+  for(iy=0;iy<ny;iy++){
+    var Y=((iy+0.5)*cs-H/2)/SC;
+    for(ix=0;ix<nx;ix++){
+      var X=(ix+0.5)*cs/SC,sc=0,ss=0;
+      for(j=0;j<M;j++){
+        var dy=Y-ysrc[j],r=Math.sqrt(X*X+dy*dy),w1=(1+X/r)*0.5/Math.sqrt(r),ph=k*r;
+        sc+=w1*Math.cos(ph);ss+=w1*Math.sin(ph);
+      }
+      var ur=(sc+ss)*cp*mult,ui=(ss-sc)*cp*mult;
+      if(S.obst){ur=Math.cos(k*X)-ur;ui=Math.sin(k*X)-ui;}
+      E.ur[iy*nx+ix]=ur;E.ui[iy*nx+ix]=ui;
+    }
+  }
+}
+function drawE(){
+  if(S.dirtyE){computeField();S.dirtyE=false;}
+  var lam=S.v/S.f,k=2*Math.PI/lam,om=2*Math.PI*S.f*S.t,co=Math.cos(om),si=Math.sin(om),i,x,xb=E.xb,a=S.a*SC,cy=H/2;
+  ctx.clearRect(0,0,W,H);
+  // onde incidente (à gauche)
+  for(x=0;x<xb;x+=2){var ph=Math.cos(k*((x-xb)/SC)-om);var c=(ph+1)/2*255|0;var p=PAL[c];ctx.fillStyle='rgb('+p[0]+','+p[1]+','+p[2]+')';ctx.fillRect(x,0,3,H);}
+  // champ à droite
+  var d=E.img.data,n=E.nx*E.ny,v,idx;
+  for(i=0;i<n;i++){
+    v=(E.ur[i]*co+E.ui[i]*si)/1.05;if(v>1)v=1;else if(v<-1)v=-1;
+    idx=((v+1)*127.5)|0;var q=PAL[idx];d[4*i]=q[0];d[4*i+1]=q[1];d[4*i+2]=q[2];d[4*i+3]=255;
+  }
+  E.octx.putImageData(E.img,0,0);
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(E.off,xb,0,E.nx*E.cs,E.ny*E.cs);
+  if(E.nx*E.cs<W-xb){ctx.fillStyle='rgb(232,242,253)';ctx.fillRect(xb+E.nx*E.cs,0,W,H);}
+  // barrière / obstacle
+  ctx.fillStyle='#4b5563';
+  if(!S.obst){
+    ctx.fillRect(xb-6,0,12,cy-a/2);ctx.fillRect(xb-6,cy+a/2,12,H-(cy+a/2));
+  }else{
+    ctx.fillRect(xb-6,cy-a/2,12,a);
+  }
+  // limites géométriques
+  if(S.geo){
+    ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='#c0392b';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(xb,cy-a/2);ctx.lineTo(W,cy-a/2);ctx.moveTo(xb,cy+a/2);ctx.lineTo(W,cy+a/2);ctx.stroke();ctx.restore();
+  }
+  // sources secondaires (fente)
+  if(S.srcE&&!S.obst){
+    var m=nSrc(lam,S.a);
+    ctx.fillStyle='#e67e22';
+    for(i=0;i<m;i++){ctx.beginPath();ctx.arc(xb,cy-a/2+a*(i+0.5)/m,4.5,0,6.2832);ctx.fill();}
+  }
+  // légende : λ et a à la même échelle
+  var lx=14,ly=26;
+  dbl(lx,ly,lx+lam*SC,ly,'#0a2a5e');label('λ = '+fm(lam,2)+' m',lx+lam*SC+8,ly,'#0a2a5e','left',true);
+  dbl(lx,ly+30,lx+S.a*SC,ly+30,'#7a1f15');label((S.obst?'a (obstacle)':'a (fente)')+' = '+fm(S.a,1)+' m',lx+S.a*SC+8,ly+30,'#7a1f15','left',true);
+  label('onde incidente',14,H-16,'#08265c','left',true);
+}
+
+/* ---------- explications / lectures ---------- */
+function expl(){
+  var h='';
+  if(S.mode==='A'){
+    if(S.type==='plane'){
+      h='<p><b>Onde rectiligne (plane).</b> Un vibreur long frappe l\'eau : les <b>fronts d\'onde</b> (lignes des sommets) sont des <b>droites parallèles</b>.</p>'+
+        '<p>Les <b>rayons</b> (flèches rouges) sont perpendiculaires aux fronts et indiquent la <b>direction de propagation</b>. Ils restent parallèles.</p>';
+    }else{
+      h='<p><b>Onde circulaire.</b> Une source ponctuelle frappe l\'eau : les <b>fronts d\'onde</b> sont des <b>cercles</b> centrés sur la source.</p>'+
+        '<p>Les <b>rayons</b> (flèches rouges) partent de la source, perpendiculaires aux fronts : la propagation se fait <b>dans toutes les directions</b>.</p>';
+    }
+    h+='<p>Change <b>v</b> et <b>f</b> : la longueur d\'onde est <b>λ = v / f</b>. La fréquence est imposée par la source, la vitesse par le milieu.</p>';
+  }else{
+    h='<p><b>Principe de Huygens.</b> Chaque point d\'un front d\'onde se comporte comme une <b>source secondaire</b> (points orange) qui émet une <b>ondelette circulaire</b> (cercles bleus).</p>'+
+      '<p>Pendant Δt, chaque ondelette atteint le rayon <b>r = v · Δt</b>. Le <b>nouveau front d\'onde</b> (en rouge) est l\'<b>enveloppe</b> des ondelettes : la ligne qui leur est tangente.</p>';
+    if(S.type==='plane')h+='<p>Ici l\'enveloppe est une droite parallèle à l\'ancienne : la propagation reste <b>rectiligne</b>.</p>';
+    else h+='<p>Ici l\'enveloppe est un cercle de rayon plus grand : la propagation est <b>circulaire</b>.</p>';
+    h+='<p>Augmente le nombre de sources secondaires : l\'enveloppe devient de plus en plus nette.</p>';
+  }
+  if(S.mode==='C'){
+    h='<p><b>Réflexion.</b> Une onde plane rencontre une paroi. Les fronts incidents (bleu) arrivent, puis repartent : ce sont les fronts <b>réfléchis</b> (vert).</p>'+
+      '<p>Les angles se mesurent par rapport à la <b>normale</b> (perpendiculaire à la paroi). On observe : <b>angle de réflexion r = angle d\'incidence i</b>.</p>'+
+      '<p>Avec <b>Huygens</b> : chaque point de la paroi atteint par le front devient une source secondaire. Les ondelettes (demi-cercles bleus) restent dans le <b>même milieu</b>, donc gardent la <b>même vitesse v</b>. Leur enveloppe (vert) est le front réfléchi.</p>';
+  }else if(S.mode==='D'){
+    h='<p><b>Réfraction.</b> L\'onde passe d\'un milieu 1 à un milieu 2 où sa vitesse est différente (v₂ ≠ v₁). Sa <b>direction change</b>.</p>'+
+      '<p>La <b>fréquence f ne change pas</b> (elle est imposée par la source) ; la vitesse change, donc la <b>longueur d\'onde aussi</b> : λ = v / f. Regarde l\'écart entre les fronts de chaque côté.</p>'+
+      '<p>Avec <b>Huygens</b> : dans le milieu 2, les ondelettes ont un rayon <b>v₂·Δt</b> au lieu de <b>v₁·Δt</b>. Le front pivote : si v₂ &lt; v₁, le rayon se rapproche de la normale.</p>'+
+      '<p><small>En réalité, une petite partie de l\'onde est aussi réfléchie ; on ne la dessine pas ici.</small></p>';
+  }
+  if(S.mode==='E'){
+    if(!S.obst){
+      h='<p><b>Diffraction par une fente.</b> Une onde plane arrive sur une paroi percée d\'une fente de largeur <b>a</b>. Derrière, l\'onde ne continue pas toujours tout droit : elle <b>s\'étale</b>.</p>'+
+        '<p>Avec <b>Huygens</b> : chaque point de la fente est une source secondaire. Une fente <b>étroite</b> (a ≲ λ) se comporte presque comme <b>une seule source</b> : l\'onde devient circulaire. Une fente <b>large</b> (a ≫ λ) laisse passer un faisceau presque droit ; l\'étalement n\'est visible que près des bords.</p>';
+    }else{
+      h='<p><b>Diffraction par un obstacle.</b> Une onde plane rencontre un obstacle de largeur <b>a</b>. Derrière lui, l\'onde <b>contourne</b> l\'obstacle d\'autant mieux que a est petit par rapport à λ.</p>'+
+        '<p>Obstacle <b>large</b> (a ≫ λ) : une <b>ombre</b> nette derrière lui. Obstacle <b>petit</b> (a ≲ λ) : l\'onde se referme derrière lui, presque comme s\'il n\'était pas là.</p>';
+    }
+    h+='<p><b>À retenir : la diffraction est d\'autant plus marquée que a est petit par rapport à λ.</b></p>'+
+      '<p><small>Le dessin est obtenu en additionnant de nombreuses ondelettes (modèle simplifié de Huygens-Fresnel) ; les lignes rouges pointillées montrent où irait l\'onde sans diffraction.</small></p>';
+  }
+  $('expl').innerHTML=h;
+}
+function readsE(){
+  if(S.mode!=='E')return;
+  var lam=S.v/S.f,r=S.a/lam,msg;
+  if(r<=1.2)msg='a ≲ λ : diffraction <b>très marquée</b>.';
+  else if(r<4)msg='a un peu plus grand que λ : diffraction <b>nette</b>.';
+  else msg='a ≫ λ : diffraction <b>faible</b>, l\'onde continue presque tout droit.';
+  if(S.obst){if(r<=1.2)msg='a ≲ λ : l\'onde <b>contourne</b> l\'obstacle.';else if(r<4)msg='a un peu plus grand que λ : ombre <b>partielle</b>.';else msg='a ≫ λ : <b>ombre nette</b> derrière l\'obstacle.';}
+  $('readE').innerHTML='λ = v/f = '+fm(lam,2)+' m &nbsp;·&nbsp; a = '+fm(S.a,1)+' m &nbsp;·&nbsp; <b>a / λ = '+fm(r,1)+'</b><br>'+msg;
+}
+function readsCD(){
+  readsE();
+  var lam=S.v/S.f;
+  if(S.mode==='C'){
+    $('readC').innerHTML='Angle d\'incidence i = <b>'+S.th+'°</b> &nbsp;·&nbsp; angle de réflexion r = <b>'+S.th+'°</b><br>λ = v/f = '+fm(lam,2)+' m (identique avant et après réflexion)';
+  }else if(S.mode==='D'){
+    var th2=Math.asin(Math.min(1,Math.sin(rad(S.th1))*S.v2/S.v1))*180/Math.PI;
+    var rat=(S.th1===0)?'—':fm(Math.sin(rad(S.th1))/Math.sin(th2*Math.PI/180),2);
+    $('readD').innerHTML='λ₁ = v₁/f = '+fm(S.v1/S.f,2)+' m &nbsp;·&nbsp; λ₂ = v₂/f = '+fm(S.v2/S.f,2)+' m &nbsp;(même f = '+fm(S.f,1)+' Hz)<br>θ₁ = <b>'+S.th1+'°</b> &nbsp;·&nbsp; θ₂ = <b>'+fm(th2,1)+'°</b><br>sin θ₁ / sin θ₂ = '+rat+' &nbsp;et&nbsp; v₁ / v₂ = '+fm(S.v1/S.v2,2)+(S.clampD?'<br><small>Angle limite atteint : au-delà, il n\'y aurait plus d\'onde réfractée.</small>':'');
+  }
+}
+function reads(){
+  readsCD();
+  var lam=S.v/S.f;
+  $('vv').textContent=fm(S.v,1)+' m/s';$('fv').textContent=fm(S.f,1)+' Hz';
+  $('readA').innerHTML='T = 1/f = '+fm(1/S.f,1)+' s &nbsp;·&nbsp; <b>λ = v/f = '+fm(lam,2)+' m</b>';
+  $('vv2').textContent=fm(S.v,1)+' m/s';$('dtv').textContent=fm(S.dt,1)+' s';$('nv').textContent=S.N;
+  var r=S.v*Math.min(S.tau,S.dt);
+  $('readB').innerHTML='Temps écoulé depuis le front bleu : '+fm(Math.min(S.tau,S.dt),1)+' s sur '+fm(S.dt,1)+' s<br>Rayon des ondelettes : r = v × t = '+fm(S.v,1)+' × '+fm(Math.min(S.tau,S.dt),1)+' = <b>'+fm(r,2)+' m</b>';
+}
+
+/* ---------- boucle ---------- */
+function commit(){
+  S.hist.push(S.pos);if(S.hist.length>6)S.hist.shift();
+  S.pos+=S.v*S.dt;S.tau=0;S.hold=0;
+  var lim=(S.type==='plane')?SCENE_W:4.9;
+  if(S.pos>lim){initB();}
+}
+var last=null;
+function frame(ts){
+  if(last===null)last=ts;
+  var dt=(ts-last)/1000;last=ts;if(dt>0.05)dt=0.05;dt*=S.speed;
+  if(S.playing){
+    if(S.mode==='A'||S.mode==='E'||((S.mode==='C'&&!S.huyC)||(S.mode==='D'&&!S.huyD))){S.t+=dt;}
+    else if(S.mode==='C'||S.mode==='D'){
+      if(S.q<S.qr[1])S.q+=dt;else{S.qhold+=dt;if(S.qhold>1.2)resetQ();}
+    }
+    else{
+      if(S.tau<S.dt){S.tau+=dt;if(S.tau>S.dt)S.tau=S.dt;}
+      else{S.hold+=dt;if(S.hold>0.7)commit();}
+    }
+  }
+  if(S.tau>S.dt)S.tau=S.dt;
+  if(S.mode==='A')drawA();else if(S.mode==='B')drawB();else if(S.mode==='C')drawC();else if(S.mode==='D')drawD();else drawE();
+  reads();
+  window.requestAnimationFrame(frame);
+}
+
+/* ---------- interface ---------- */
+function setMode(m){
+  S.mode=m;
+  var ids=['A','B','C','D','E'],i;
+  for(i=0;i<5;i++){
+    $('tab'+ids[i]).className=(m===ids[i])?'on':'';
+    $('ctl'+ids[i]).className=(m===ids[i])?'':'hide';
+  }
+  $('bStep').className=m==='B'?'sec':'sec hide';
+  $('typesRow').className=(m==='A'||m==='B')?'types':'types hide';
+  if(m==='E'){if(S.firstE){S.f=1;S.v=1;S.a=2;S.firstE=false;}S.v=Math.min(1.5,Math.max(0.5,S.v));S.f=Math.min(2,Math.max(0.5,S.f));S.dirtyE=true;syncSliders();}
+  initB();resetQ();expl();
+}
+function setType(t){
+  S.type=t;$('typP').className=t==='plane'?'on':'';$('typC').className=t==='circ'?'on':'';
+  initB();expl();
+}
+$('tabA').onclick=function(){setMode('A');};
+$('tabB').onclick=function(){setMode('B');};
+$('typP').onclick=function(){setType('plane');};
+$('typC').onclick=function(){setType('circ');};
+var SL=[['sv','v','vv',1,' m/s'],['sv2','v','vv2',1,' m/s'],['sv3','v','vv3',1,' m/s'],
+ ['sf','f','fv',1,' Hz'],['sf3','f','fv3',1,' Hz'],['sfd','f','fvd',1,' Hz'],
+ ['sdt','dt','dtv',1,' s'],['sn','N','nv',0,''],['sth','th','thv',0,'°'],['sth1','th1','th1v',0,'°'],
+ ['sv5','v','vv5',1,' m/s'],['sf5','f','fv5',1,' Hz'],['sa','a','av',1,' m'],['sv1d','v1','v1v',1,' m/s'],['sv2d','v2','v2v',1,' m/s'],['sspd','speed','spdv',1,'']];
+function syncSliders(){
+  for(var i=0;i<SL.length;i++){
+    var e=$(SL[i][0]);e.value=S[SL[i][1]];
+    $(SL[i][2]).textContent=(SL[i][1]==='speed'?'× ':'')+fm(parseFloat(S[SL[i][1]]),SL[i][3])+SL[i][4];
+  }
+}
+function bindAll(){
+  for(var i=0;i<SL.length;i++){(function(row){
+    var el=$(row[0]);
+    function h(){S[row[1]]=parseFloat(el.value);S.dirtyE=true;if(row[1]==='N'||row[1]==='th'||row[1]==='th1'||row[1]==='v'||row[1]==='v1'||row[1]==='v2'||row[1]==='dt'){if(S.mode==='C'||S.mode==='D')resetQ();}syncSliders();}
+    el.oninput=h;el.onchange=h;
+  })(SL[i]);}
+}
+bindAll();
+$('cRay').onchange=function(){S.rays=this.checked;};
+$('cWav').onchange=function(){S.wav=this.checked;};
+$('cRayC').onchange=function(){S.raysC=this.checked;};
+$('cRayD').onchange=function(){S.raysD=this.checked;};
+$('cHuyC').onchange=function(){S.huyC=this.checked;resetQ();};
+$('cHuyD').onchange=function(){S.huyD=this.checked;resetQ();};
+$('tabC').onclick=function(){setMode('C');};
+$('tabE').onclick=function(){setMode('E');};
+function setObst(o){S.obst=o;$('mFent').className=o?'':'on';$('mObst').className=o?'on':'';$('laba').textContent=o?'Largeur a de l\'obstacle':'Largeur a de la fente';$('lSrc').style.display=o?'none':'';S.dirtyE=true;expl();}
+$('mFent').onclick=function(){setObst(false);};
+$('mObst').onclick=function(){setObst(true);};
+function preset(m){S.a=Math.min(4,Math.max(0.1,Math.round(m*S.v/S.f*10)/10));S.dirtyE=true;syncSliders();}
+$('pBig').onclick=function(){preset(4);};$('pEq').onclick=function(){preset(1);};$('pSm').onclick=function(){preset(0.5);};
+$('cGeo').onchange=function(){S.geo=this.checked;};
+$('cSrcE').onchange=function(){S.srcE=this.checked;};
+$('tabD').onclick=function(){setMode('D');};
+$('bPlay').onclick=function(){S.playing=!S.playing;this.textContent=S.playing?'Pause':'Lecture';};
+$('bReset').onclick=function(){resetAll();resetQ();};
+$('bStep').onclick=function(){
+  if(S.mode!=='B')return;
+  if(S.tau<S.dt-1e-6){S.tau=S.dt;}else{commit();}
+};
+window.addEventListener('resize',function(){resize();});
+window.__S=S;
+resize();syncSliders();setMode('A');setType('plane');resetAll();
+window.requestAnimationFrame(frame);
+var nj=$('nojs');if(nj)nj.style.display='none';
+})();
+</script>
+</body>
+</html>

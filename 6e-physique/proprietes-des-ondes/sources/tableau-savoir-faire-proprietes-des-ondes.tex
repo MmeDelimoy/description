@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{longtable,array,booktabs}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem,graphicx,fancyhdr}
+\usepackage{siunitx,needspace}
+\sisetup{output-decimal-marker={,}}
+\titleformat{\subsection}{\large\bfseries\color{black!70}}{\thesubsection}{1em}{}
+\newcolumntype{L}{>{\raggedright\arraybackslash}p{8.7cm}}
+\newcolumntype{R}{>{\raggedright\arraybackslash}p{4.3cm}}
+\newcolumntype{A}{>{\centering\arraybackslash}p{1.8cm}}
+\newcommand{\grilleheader}{\hline\textbf{Savoir-faire} & \textbf{Remarques} & \textbf{Acquis} \\\hline\endhead}
+\pagestyle{fancy}\fancyhf{}
+\cfoot{\raisebox{-0.15cm}{\includegraphics[height=0.4cm]{aia_logo.png}}~\footnotesize Aide de l'IA (AIA)}
+\renewcommand{\headrulewidth}{0pt}
+\title{\vspace{-1.5cm}Grille de compétences --- Acquis / Non acquis}
+\author{Physique 6e}
+\date{}
+\renewcommand{\arraystretch}{1.6}
+\begin{document}
+\maketitle
+\vspace{-0.5cm}
+\section*{Grille --- Chapitre 4 : Propriétés des ondes (UAA7)}
+
+\Needspace{9\baselineskip}
+\subsection*{Propagation et transfert d'énergie}
+\begin{longtable}{|L|R|A|}
+\grilleheader
+Expliquer qu'une onde transfère de l'énergie de proche en proche, sans transport de matière & Rappel du chapitre 2 & \\ \hline
+Représenter la propagation par des fronts d'onde et une direction de propagation & Cuve à ondes & \\\\ \hline
+\end{longtable}
+
+\Needspace{9\baselineskip}
+\subsection*{Réflexion}
+\begin{longtable}{|L|R|A|}
+\grilleheader
+Reconnaître une réflexion et citer des exemples (écho, miroir, mur) &  & \\ \hline
+Appliquer la loi de la réflexion : angle d'incidence = angle de réflexion & Angles mesurés par rapport à la normale & \\ \hline
+Calculer la distance à un obstacle à partir du temps d'un aller-retour : $d=\dfrac{v\,t}{2}$ & Sonar, écho & \\\\ \hline
+\end{longtable}
+
+\Needspace{9\baselineskip}
+\subsection*{Réfraction}
+\begin{longtable}{|L|R|A|}
+\grilleheader
+Reconnaître une réfraction (changement de direction quand la vitesse change) & Changement de milieu ou de profondeur & \\ \hline
+Dire ce qui change et ce qui ne change pas : $v$ et $\lambda$ changent, $f$ reste la même & Raisonner avec $v=\lambda f$ & \\\\ \hline
+\end{longtable}
+
+\Needspace{9\baselineskip}
+\subsection*{Diffraction}
+\begin{longtable}{|L|R|A|}
+\grilleheader
+Reconnaître la diffraction d'une onde par une ouverture ou un obstacle & Cuve à ondes & \\ \hline
+Dire quand la diffraction est la plus marquée (taille de l'ouverture proche de $\lambda$) &  & \\ \hline
+Expliquer pourquoi on entend quelqu'un derrière un coin de mur sans le voir & Comparer $\lambda$ du son et $\lambda$ de la lumière & \\\\ \hline
+\end{longtable}
+
+\Needspace{9\baselineskip}
+\subsection*{Effet Doppler-Fizeau}
+\begin{longtable}{|L|R|A|}
+\grilleheader
+Décrire l'effet Doppler : fréquence perçue plus élevée si la source s'approche, plus basse si elle s'éloigne & Sirène d'ambulance & \\ \hline
+Appliquer la formule de l'effet Doppler & Celle vue en classe & \\\\ \hline
+\end{longtable}
+
+\Needspace{9\baselineskip}
+\subsection*{Identifier et expliquer}
+\begin{longtable}{|L|R|A|}
+\grilleheader
+Identifier la propriété d'onde en jeu dans une situation ou un document (réflexion, réfraction, diffraction, effet Doppler) & Justifier avec une phrase & \\ \hline
+Expliquer le principe d'une application : échographie, sonar, écholocation, Doppler médical, radar, ondes sismiques, tsunami & Transfert & \\\\ \hline
+\end{longtable}
+\end{document}
